@@ -1,0 +1,26 @@
+const axios = require("axios");
+const AMAP_KEY = process.env.AMAP_KEY;
+
+module.exports = async (req, res) => {
+    // 全局放行跨域，所有页面均可调用
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    const city = req.query.city;
+
+    if (!city) {
+        return res.json({ status: 0, msg: "缺少城市参数city" });
+    }
+
+    try {
+        // 后端携带密钥请求高德官方天气API
+        const result = await axios.get("https://restapi.amap.com/v3/weather/weatherInfo", {
+            params: {
+                city,
+                key: AMAP_KEY,
+                extensions: "base" // base仅实时数据，满足本页面需求
+            }
+        });
+        res.json(result.data);
+    } catch (err) {
+        res.json({ status: 0, msg: "天气接口调用失败", error: err.message });
+    }
+};
